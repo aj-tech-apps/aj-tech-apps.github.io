@@ -8,11 +8,14 @@
   <meta name="keywords" content="AJ Tech Apps, Mobile App Development Hyderabad, Software Studio India, Maxio Pet Care App, Junna Abhishek, Rushikesh" />
   <meta name="author" content="AJ Tech Apps" />
   <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://aj-tech-apps.github.io/" />
 
-  <!-- Browser Tab Favicon -->
-  <link rel="icon" type="image/png" href="./logo.png" />
+  <!-- Browser Tab & Google Search Square Favicon (Must be 1:1 Square) -->
+  <link rel="icon" type="image/png" sizes="192x192" href="https://aj-tech-apps.github.io/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://aj-tech-apps.github.io/favicon.png" />
 
-  <!-- Open Graph Metadata -->
+  <!-- Open Graph Metadata (Keeps existing logo.png) -->
+  <meta property="og:site_name" content="AJ Tech Apps" />
   <meta property="og:title" content="AJ Tech Apps — Innovate | Develop | Connect" />
   <meta property="og:description" content="Independent software and mobile application studio based in Hyderabad, India. Founded 16th October 2026." />
   <meta property="og:type" content="website" />
@@ -24,40 +27,57 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
-  <!-- Schema.org Structured Data for Google Search -->
+  <!-- Schema.org Structured Data for Google Search & Entity Disambiguation -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "AJ Tech Apps",
-    "url": "https://aj-tech-apps.github.io/",
-    "logo": "https://aj-tech-apps.github.io/logo.png",
-    "email": "ajtechapps.official@gmail.com",
-    "slogan": "Innovate | Develop | Connect",
-    "foundingDate": "2026-10-16",
-    "founder": [
+    "@graph": [
       {
-        "@type": "Person",
-        "name": "Junna Abhishek",
-        "jobTitle": "Founder & CEO",
-        "image": "https://aj-tech-apps.github.io/ceo.jpg"
+        "@type": "WebSite",
+        "@id": "https://aj-tech-apps.github.io/#website",
+        "url": "https://aj-tech-apps.github.io/",
+        "name": "AJ Tech Apps",
+        "alternateName": ["AJTechApps"]
       },
       {
-        "@type": "Person",
-        "name": "Rushikesh",
-        "jobTitle": "Co-Founder"
+        "@type": "Organization",
+        "@id": "https://aj-tech-apps.github.io/#organization",
+        "name": "AJ Tech Apps",
+        "legalName": "AJ Tech Apps",
+        "url": "https://aj-tech-apps.github.io/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://aj-tech-apps.github.io/favicon.png"
+        },
+        "email": "ajtechapps.official@gmail.com",
+        "slogan": "Innovate | Develop | Connect",
+        "foundingDate": "2026-10-16",
+        "identifier": "UDYAM-TS-02-0399135",
+        "founder": [
+          {
+            "@type": "Person",
+            "name": "Junna Abhishek",
+            "jobTitle": "Founder & CEO",
+            "image": "https://aj-tech-apps.github.io/ceo.jpg"
+          },
+          {
+            "@type": "Person",
+            "name": "Rushikesh",
+            "jobTitle": "Co-Founder"
+          }
+        ],
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Hyderabad",
+          "addressRegion": "Telangana",
+          "addressCountry": "IN"
+        },
+        "sameAs": [
+          "https://www.instagram.com/ajtechapps.official/",
+          "https://www.linkedin.com/company/ajtechapps",
+          "https://github.com/aj-tech-apps"
+        ]
       }
-    ],
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Hyderabad",
-      "addressRegion": "Telangana",
-      "addressCountry": "IN"
-    },
-    "sameAs": [
-      "https://www.instagram.com/ajtechapps.official/",
-      "https://www.linkedin.com/company/ajtechapps",
-      "https://github.com/aj-tech-apps"
     ]
   }
   </script>
@@ -106,7 +126,7 @@
       position: fixed;
       inset: 0;
       z-index: -2;
-      background-image: 
+      background-image:
         radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
       background-size: 28px 28px;
       mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 30%, transparent 100%);
@@ -763,11 +783,16 @@
       color: var(--text-dim);
     }
 
-    /* Scroll Reveal Animation */
+    /* Scroll Reveal Animation (Fallback-safe: visible by default if JS fails) */
     .reveal {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.reveal-pending {
       opacity: 0;
       transform: translateY(22px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
     }
 
     .reveal.visible {
@@ -1056,16 +1081,34 @@
       });
     });
 
-    // Smooth section reveal on scroll
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
+    // Smooth section reveal with immediate visibility fallback so sections never stay blank
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      revealEls.forEach(el => {
+        if (el.getBoundingClientRect().top >= window.innerHeight * 0.92) {
+          el.classList.add('reveal-pending');
         }
       });
-    }, { threshold: 0.12 });
 
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('reveal-pending');
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05 });
+
+      revealEls.forEach(el => observer.observe(el));
+    }
+
+    setTimeout(() => {
+      revealEls.forEach(el => {
+        el.classList.remove('reveal-pending');
+        el.classList.add('visible');
+      });
+    }, 600);
   </script>
 </body>
 </html>
